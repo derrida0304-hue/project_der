@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS 공부 노트: 컴파일러부터 SDK까지</title>
+  <meta name="description" content="컴파일러, 인터프리터, IDE, 노트북 환경, SDK 등 IT 용어를 일반적인 설명과 쉬운 설명으로 나눠 정리한 공부 노트">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // 저장된 테마 또는 시스템 설정을 먼저 적용해 깜빡임을 막는다
+    (function () {
+      var saved = localStorage.getItem("theme");
+      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    })();
+  </script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#top">📘 CS 공부 노트</a>
+  <div class="actions">
+    <button class="btn menu-btn" id="menuBtn" aria-controls="toc" aria-expanded="false">목차</button>
+    <button class="btn" id="themeBtn" aria-label="다크 모드 전환">🌙 다크</button>
+  </div>
+</header>
+
+<div class="layout" id="top">
+  <nav class="toc" id="toc" aria-label="목차">
+    <h2>목차</h2>
+    <ol>
+      <li><a href="#compiler">컴파일러</a></li>
+      <li><a href="#python-compiler">파이썬은 컴파일러인가?</a></li>
+      <li><a href="#compiler-vs-interpreter">컴파일러 vs 인터프리터</a></li>
+      <li><a href="#diagram">언어와 번역기의 관계 (그림)</a></li>
+      <li><a href="#deep-learning">딥러닝: C++ vs 파이썬</a></li>
+      <li><a href="#variables">변수로 보는 차이 (코드 예시)</a></li>
+      <li><a href="#ide">IDE (통합 개발 환경)</a></li>
+      <li><a href="#notebook">노트북 환경 (Jupyter)</a></li>
+      <li><a href="#sdk">SDK</a></li>
+      <li><a href="#api-vs-sdk">API가 있는데 SDK를 만드는 이유</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <h1>CS 공부 노트</h1>
+      <p>공부하면서 물어본 IT 용어를 두 가지 관점으로 정리했어요. 먼저 교과서식 설명으로 정확하게 이해하고, 쉬운 설명으로 핵심을 기억하세요.</p>
+      <div class="legend">
+        <span class="tag general">1. 일반적인 설명</span>
+        <span class="tag easy">2. 쉽고 간단한 핵심 설명</span>
+      </div>
+    </section>
+
+    <!-- 1. 컴파일러 -->
+    <article class="term" id="compiler">
+      <h2>컴파일러</h2>
+      <p class="en">Compiler</p>
+
+      <div class="part general">
+        <h3>1. 일반적인 설명</h3>
+        <dl class="fields">
+          <dt>정의</dt>
+          <dd>고급 프로그래밍 언어(C, Java 등)로 작성한 소스 코드를 컴퓨터가 실행할 수 있는 기계어나 중간 코드(바이트코드)로 <strong>실행 전에 한꺼번에</strong> 번역하는 프로그램입니다.</dd>
+
+          <dt>등장 배경과 작동 원리</dt>
+          <dd>CPU는 0과 1로 된 기계어만 이해하지만, 사람이 기계어로 직접 프로그래밍하기는 너무 어렵습니다. 그래서 사람이 읽기 쉬운 언어로 쓰고 자동으로 번역하는 도구가 필요해졌습니다. 보통 다음 단계로 동작합니다.
+            <ol>
+              <li><strong>어휘 분석:</strong> 코드를 단어(토큰) 단위로 쪼갬</li>
+              <li><strong>구문 분석:</strong> 문법 구조(구문 트리)로 정리</li>
+              <li><strong>의미 분석:</strong> 타입 오류 등 의미상 문제 검사</li>
+              <li><strong>최적화:</strong> 더 빠르고 작게 실행되도록 코드 개선</li>
+              <li><strong>코드 생성:</strong> 기계어나 바이트코드로 출력</li>
+            </ol>
+          </dd>
+
+          <dt>대표 사례</dt>
+          <dd>C/C++의 GCC·Clang, Java 코드를 바이트코드로 바꾸는 <code>javac</code></dd>
+
+          <dt>관련 용어</dt>
+          <dd>
+            <ul>
+              <li><strong>인터프리터:</strong> 실행하면서 코드를 번역해 바로 실행합니다. 컴파일러는 미리 전체를 번역해 두어 실행이 빠르고, 인터프리터는 수정 후 바로 실행해 볼 수 있어 편합니다. (예: Python)</li>
+              <li><strong>JIT 컴파일러:</strong> 실행 도중 자주 쓰이는 부분을 그때그때 기계어로 컴파일하는 방식입니다. (예: Java의 JVM, JavaScript의 V8 엔진)</li>
+              <li><strong>어셈블러 / 링커:</strong> 어셈블리어를 기계어로 바꾸는 도구 / 번역된 여러 파일을 하나의 실행 파일로 합치는 도구</li>
+            </ul>
+          </dd>
+        </dl>
+      </div>
+
+      <div class="part easy">
+        <h3>2. 쉽고 간단한 핵심 설명</h3>
+        <dl class="fields">
+          <dt>한 줄 요약</dt>
+          <dd>사람이 쓴 코드를 컴퓨터 말로 미리 통째로 번역해 주는 번역가예요.</dd>
+          <dt>비유</dt>
+          <dd>외국 책을 출간 전에 한 권 전체를 번역해 두는 번역가와 같아요. 독자는 완성된 번역본을 바로 빠르게 읽을 수 있죠. 반면 인터프리터는 옆에서 한 문장씩 통역해 주는 동시통역사예요.</dd>
+          <dt>핵심 포인트</dt>
+          <dd>
+            <ol>
+              <li>실행 <strong>전에</strong> 전체를 번역한다</li>
+              <li>번역하면서 문법 오류를 미리 잡아준다</li>
+              <li>번역이 끝난 프로그램은 실행 속도가 빠르다</li>
+            </ol>
+          </dd>
+        </dl>
+      </div>
+    </article>
+
+    <!-- 2. 파이썬은 컴파일러인가 -->
+    <article class="term" id="python-compiler">
+      <h2>파이썬은 컴파일러가 아닐까?</h2>
+      <p class="en">Python, CPython, Bytecode, PVM</p>
+      <p class="lead">먼저, 파이썬은 번역기가 아니라 <strong>언어</strong>예요. "컴파일러냐 인터프리터냐"는 그 언어를 <strong>실행하는 프로그램(구현체)</strong>이 어떤 방식이냐의 문제예요.</p>
+
+      <div class="part general">
+        <h3>1. 일반적인 설명</h3>
+        <dl class="fields">
+          <dt>정의</dt>
+          <dd>가장 널리 쓰이는 파이썬 구현체인 <strong>CPython</strong>은 소스 코드를 <strong>바이트코드</strong>로 컴파일한 뒤, 그 바이트코드를 <strong>파이썬 가상 머신(PVM)</strong>이 해석하며 실행합니다. 마지막 실행을 인터프리터가 맡기 때문에 보통 "인터프리터 언어"라고 부릅니다.</dd>
+
+          <dt>등장 배경과 작동 원리</dt>
+          <dd>
+            <ol>
+              <li><code>python hello.py</code>를 실행하면 먼저 <code>.py</code> 코드를 바이트코드라는 중간 코드로 컴파일해요. 이때 문법 오류(<code>SyntaxError</code>)가 있으면 한 줄도 실행되지 않고 멈춰요.</li>
+              <li>그 바이트코드를 PVM이 명령 하나하나 해석하며 실행해요. 이 부분이 인터프리터예요.</li>
+              <li>다른 파일에서 <code>import</code>한 모듈의 바이트코드는 <code>__pycache__</code> 폴더에 <code>.pyc</code> 파일로 저장돼, 다음 실행 때 다시 컴파일하지 않고 재사용해요. (직접 실행한 메인 스크립트는 보통 저장되지 않아요.)</li>
+            </ol>
+            C처럼 CPU가 바로 실행하는 기계어까지 미리 번역해 두는 것이 아니라는 점이 핵심 차이예요.
+          </dd>
+
+          <dt>대표 사례</dt>
+          <dd>
+            <ul>
+              <li><strong>CPython:</strong> 공식·표준 구현체 (바이트코드 컴파일 + 인터프리터)</li>
+              <li><strong>PyPy:</strong> JIT 컴파일러로 파이썬을 더 빠르게 실행하는 구현체</li>
+            </ul>
+          </dd>
+
+          <dt>관련 용어</dt>
+          <dd>
+            <ul>
+              <li><strong>바이트코드:</strong> 기계어는 아니지만 사람이 쓴 코드보다 실행하기 쉬운 중간 형태의 코드</li>
+              <li><strong>가상 머신(VM):</strong> 바이트코드를 실행하는 소프트웨어. Java의 JVM도 같은 개념이에요</li>
+              <li><strong>구현체:</strong> 언어 규칙(문법)을 실제로 실행하는 프로그램. 하나의 언어에 여러 구현체가 있을 수 있어요</li>
+            </ul>
+          </dd>
+        </dl>
+      </div>
+
+      <div class="part easy">
+        <h3>2. 쉽고 간단한 핵심 설명</h3>
+        <dl class="fields">
+          <dt>한 줄 요약</dt>
+          <dd>파이썬은 반은 컴파일, 반은 인터프리터예요. 그래도 마지막 실행을 통역사가 하니까 "인터프리터 언어"라고 불러요.</dd>
+          <dt>비유</dt>
+          <dd>원고를 먼저 정리된 대본(바이트코드)으로 옮겨 두고, 통역사(PVM)가 그 대본을 보며 한 문장씩 통역하는 방식이에요.</dd>
+          <dt>핵심 포인트</dt>
+          <dd>
+            <ol>
+              <li>컴파일러·인터프리터는 언어가 아니라 실행 방식이다</li>
+              <li>CPython은 바이트코드로 컴파일한 뒤 PVM이 해석한다</li>
+              <li>기계어까지 미리 번역하지 않아서 "인터프리터 언어"라고 부른다</li>
+            </ol>
+          </dd>
+        </dl>
+      </div>
+    </article>
+
+    <!-- 3. 컴파일러 vs 인터프리터 -->
+    <article class="term" id="compiler-vs-interpreter">
+      <h2>컴파일러 vs 인터프리터</h2>
+      <p class="en">Compiler vs Interpreter</p>
+
+      <div class="part general">
+        <h3>1. 일반적인 설명</h3>
+        <dl class="fields">
+          <dt>정의</dt>
+          <dd>둘 다 프로그래밍 언어를 컴퓨터가 실행할 수 있게 해 주는 프로그램이에요. <strong>컴파일러</strong>는 실행 전에 전체를 번역해 결과물을 만들고, <strong>인터프리터</strong>는 실행하면서 코드를 해석해 바로 실행해요.</dd>
+
+          <dt>등장 배경과 작동 원리 (비교표)</dt>
+          <dd>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>구분</th><th>컴파일러</th><th>인터프리터</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th>번역 시점</th><td>실행 <strong>전</strong>에 전체를 한 번에 번역</td><td>실행 <strong>중</strong>에 코드를 해석하며 실행</td></tr>
+                  <tr><th>결과물</th><td>실행 파일(기계어)이 따로 생김</td><td>별도 실행 파일 없이 바로 결과가 나옴</td></tr>
+                  <tr><th>실행 속도</th><td>빠름 (이미 번역 완료, 최적화 가능)</td><td>상대적으로 느림 (실행하면서 해석)</td></tr>
+                  <tr><th>오류 발견</th><td>번역 단계에서 문법·타입 오류를 미리 발견</td><td>타입 오류 같은 실행 오류는 그 줄에 도달해야 발견 (문법 오류는 미리 잡히기도 함)</td></tr>
+                  <tr><th>수정 후 확인</th><td>다시 컴파일해야 해서 번거로움</td><td>바로 실행해 볼 수 있어 편함</td></tr>
+                  <tr><th>배포</th><td>실행 파일만 배포 가능 (소스 코드를 숨기기 쉬움)</td><td>실행 환경(인터프리터)과 소스 코드가 필요</td></tr>
+                  <tr><th>실행 중 부담</th><td>번역이 끝나 있어 실행할 때 추가 부담이 적음</td><td>실행하는 동안 해석 작업이 함께 돌아 부담이 있음</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </dd>
+
+          <dt>대표 사례</dt>
+          <dd>
+            <ul>
+              <li><strong>컴파일러 언어:</strong> C, C++, Rust, Go<br>예: <code>gcc hello.c -o hello</code>로 컴파일한 뒤 <code>./hello</code> 실행</li>
+              <li><strong>인터프리터 언어:</strong> Python, JavaScript, Ruby, PHP<br>예: <code>python hello.py</code>로 바로 실행</li>
+              <li><strong>하이브리드:</strong> Java는 <code>javac</code>로 바이트코드를 만든 뒤 JVM이 해석과 JIT 컴파일을 섞어 실행해요. Python(CPython)도 바이트코드로 컴파일한 뒤 해석해요.</li>
+            </ul>
+          </dd>
+
+          <dt>관련 용어</dt>
+          <dd>
+            <ul>
+              <li><strong>JIT 컴파일:</strong> 실행 중 자주 쓰는 부분을 기계어로 바꿔 속도를 높이는 방식. 요즘 JavaScript 엔진(V8 등)은 JIT를 써서 "순수한 인터프리터"라고 보기 어려워요.</li>
+              <li><strong>AOT 컴파일 (Ahead-Of-Time):</strong> 실행 전에 미리 컴파일하는 전통적인 방식. JIT와 반대 개념이에요.</li>
+            </ul>
+          </dd>
+        </dl>
+        <p class="note"><strong>정확히 하자면:</strong> "컴파일러 언어 / 인터프리터 언어"는 언어 자체의 성질이 아니라 그 언어를 주로 어떻게 실행하느냐에 따른 관습적인 분류예요. 같은 언어도 구현체에 따라 방식이 다를 수 있어요.</p>
+      </div>
+
+      <div class="part easy">
+        <h3>2. 쉽고 간단한 핵심 설명</h3>
+        <dl class="fields">
+          <dt>한 줄 요약</dt>
+          <dd>컴파일러는 미리 통째로 번역, 인터프리터는 실행하면서 번역해요.</dd>
+          <dt>비유</dt>
+          <dd>
+            <ul>
+              <li><strong>컴파일러</strong> = 외국 책을 출간 전에 전부 번역해 둔 번역가. 완성본을 읽으면 빠르지만, 고치려면 다시 번역해야 해요.</li>
+              <li><strong>인터프리터</strong> = 옆에서 한 문장씩 바로 통역해 주는 동시통역사. 바로바로 확인할 수 있지만 매번 통역하느라 조금 느려요.</li>
+            </ul>
+          </dd>
+          <dt>핵심 포인트</dt>
+          <dd>
+            <ol>
+              <li>컴파일러는 빠른 실행, 인터프리터는 빠른 수정과 확인에 강하다</li>
+              <li>C·C++·Rust는 컴파일러, Python·JavaScript는 인터프리터가 대표적이다</li>
+              <li>요즘은 두 방식을 섞어 쓰는 경우가 많다 (Java, Python 등)</li>
+            </ol>
+          </dd>
+        </dl>
+      </div>
+    </article>
+
+    <!-- 4. 관계 다이어그램 -->
+    <article class="term" id="diagram">
+      <h2>프로그래밍 언어·컴파일러·인터프리터·자연어·기계어의 관계</h2>
+      <p class="en">Natural Language → Programming Language → Machine Code</p>
+
+      <div class="part general">
+        <h3>1. 일반적인 설명</h3>
+        <figure class="diagram" role="img" aria-label="자연어, 프로그래밍 언어, 컴파일러, 인터프리터, 기계어, CPU의 관계도">
+          <svg viewBox="0 0 760 550" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+            </defs>
+
+            <!-- 1행 -->
+            <rect class="b-amber" x="20" y="20" width="200" height="78" rx="10"/>
+            <text class="th" x="120" y="52" text-anchor="middle">자연어</text>
+            <text class="ts" x="120" y="76" text-anchor="middle">사람끼리 쓰는 말 (한국어, 영어)</text>
+
+            <rect class="b-blue" x="280" y="20" width="200" height="78" rx="10"/>
+            <text class="th" x="380" y="52" text-anchor="middle">프로그래밍 언어</text>
+            <text class="ts" x="380" y="76" text-anchor="middle">소스 코드 (Python, C, Java)</text>
+
+            <rect class="b-gray" x="540" y="20" width="200" height="78" rx="10"/>
+            <text class="th" x="640" y="52" text-anchor="middle">기계어 (0과 1)</text>
+            <text class="ts" x="640" y="76" text-anchor="middle">CPU가 아는 유일한 말</text>
+
+            <line class="arr" x1="220" y1="59" x2="276" y2="59" marker-end="url(#arrow)"/>
+            <text class="ts" x="248" y="118" text-anchor="middle">엄격한 문법으로</text>
+            <text class="ts" x="248" y="134" text-anchor="middle">정형화</text>
+            <line class="arr" x1="480" y1="59" x2="536" y2="59" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+            <text class="ts" x="508" y="118" text-anchor="middle">CPU는 바로</text>
+            <text class="ts" x="508" y="134" text-anchor="middle">못 알아들음</text>
+
+            <!-- 분기 -->
+            <line class="arr" x1="350" y1="98" x2="215" y2="176" marker-end="url(#arrow)"/>
+            <line class="arr" x1="410" y1="98" x2="545" y2="176" marker-end="url(#arrow)"/>
+            <text class="ts" x="380" y="162" text-anchor="middle">번역가가 필요</text>
+
+            <!-- 2행 -->
+            <rect class="b-green" x="40" y="180" width="320" height="110" rx="10"/>
+            <text class="th" x="200" y="210" text-anchor="middle">컴파일러 = 번역가</text>
+            <text class="ts" x="200" y="236" text-anchor="middle">실행 전에 전체를 한 번에 번역</text>
+            <text class="ts" x="200" y="258" text-anchor="middle">수정하면 다시 컴파일</text>
+            <text class="ts" x="200" y="280" text-anchor="middle">예: C, C++, Rust, Go</text>
+
+            <rect class="b-purple" x="400" y="180" width="320" height="110" rx="10"/>
+            <text class="th" x="560" y="210" text-anchor="middle">인터프리터 = 동시통역사</text>
+            <text class="ts" x="560" y="236" text-anchor="middle">실행하면서 해석하고 바로 실행</text>
+            <text class="ts" x="560" y="258" text-anchor="middle">수정 후 바로 확인 가능</text>
+            <text class="ts" x="560" y="280" text-anchor="middle">예: Python, JavaScript, Ruby</text>
+
+            <!-- 3행 -->
+            <line class="arr" x1="200" y1="290" x2="200" y2="326" marker-end="url(#arrow)"/>
+            <line class="arr" x1="560" y1="290" x2="560" y2="326" marker-end="url(#arrow)"/>
+
+            <rect class="b-gray" x="80" y="330" width="240" height="62" rx="10"/>
+            <text class="th" x="200" y="356" text-anchor="middle">기계어 실행 파일</text>
+            <text class="ts" x="200" y="378" text-anchor="middle">한 번 만들면 계속 빠르게 실행</text>
+
+            <rect class="b-gray" x="440" y="330" width="240" height="62" rx="10"/>
+            <text class="th" x="560" y="356" text-anchor="middle">인터프리터가 대신 실행</text>
+            <text class="ts" x="560" y="378" text-anchor="middle">실행 파일 없이 결과만 나옴</text>
+
+            <!-- 4행 -->
+            <line class="arr" x1="200" y1="392" x2="320" y2="436" marker-end="url(#arrow)"/>
+            <line class="arr" x1="560" y1="392" x2="440" y2="436" marker-end="url(#arrow)"/>
+
+            <rect class="b-red" x="270" y="440" width="220" height="58" rx="10"/>
+            <text class="th" x="380" y="465" text-anchor="middle">CPU가 실행</text>
+            <text class="ts" x="380" y="486" text-anchor="middle">결과가 화면에 출력</text>
+
+            <text class="ts" x="380" y="530" text-anchor="middle">하이브리드: Java·Python은 먼저 바이트코드로 컴파일한 뒤 가상 머신(JVM·PVM)이 실행해요</text>
+          </svg>
+        </figure>
+        <dl class="fields">
+          <dt>정의</dt>
+          <dd>
+            <ul>
+              <li><strong>자연어:</strong> 사람이 일상에서 쓰는 언어. 뜻이 모호해도 맥락으로 통해요.</li>
+              <li><strong>프로그래밍 언어:</strong> 사람이 컴퓨터에게 일을 시키기 위해 만든, 문법이 엄격하게 정해진 인공 언어예요.</li>
+              <li><strong>기계어:</strong> CPU가 직접 실행하는 0과 1의 명령어예요.</li>
+              <li><strong>컴파일러·인터프리터:</strong> 프로그래밍 언어와 기계어 사이를 이어 주는 번역 프로그램이에요.</li>
+            </ul>
+          </dd>
+          <dt>관련 용어</dt>
+          <dd>
+            <ul>
+              <li><strong>어셈블리어:</strong> 기계어를 사람이 읽을 수 있게 기호로 바꾼 저수준 언어</li>
+              <li><strong>고급 언어 / 저급 언어:</strong> 사람 말에 가까울수록 고급, 기계어에 가까울수록 저급 언어라고 불러요</li>
+            </ul>
+          </dd>
+        </dl>
+      </div>
+
+      <div class="part easy">
+        <h3>2. 쉽고 간단한 핵심 설명</h3>
+        <dl class="fields">
+          <dt>한 줄 요약</dt>
+          <dd>사람 말(자연어)을 규칙적으로 다듬은 게 프로그래밍 언어고, 이걸 컴퓨터 말(기계어)로 바꿔 주는 번역가가 컴파일러와 인터프리터예요.</dd>
+          <dt>비유</dt>
+          <dd>한국어만 하는 사장님(사람)이 외국인 직원(CPU)에게 일을 시키려면 정해진 양식의 지시서(프로그래밍 언어)를 쓰고, 번역가나 통역사가 그걸 직원의 말로 바꿔 줘야 해요.</dd>
+          <dt>핵심 포인트</dt>
+          <dd>
+            <ol>
+              <li>CPU는 기계어만 알아듣는다</li>
+              <li>프로그래밍 언어는 사람과 기계 사이의 약속된 말이다</li>
+              <li>컴파일러·인터프리터가 그 사이를 번역해 준다</li>
+            </ol>
+          </dd>
+        </dl>
+      </div>
+    </article>
+
+    <!-- 5. 딥러닝 C++ vs Python -->
+    <article class="term" id="deep-learning">
+      <h2>딥러닝에서 C++ vs 파이썬, 그리고 언어 난이도</h2>
+      <p class="en">Why Python for Deep Learning?</p>
+
+      <div class="part general">
+        <h3>1. 일반적인 설명</h3>
+        <dl class="fields">
+          <dt>정의</dt>
+          <dd>"컴파일러 언어 / 인터프리터 언어"는 언어 자체의 성질이 아니라 <strong>그 언어를 실행하는 구현 방식</strong>을 가리키는 분류예요. 파이썬을 기계어로 컴파일하는 도구도 있고(예: Cython, Nuitka), C++용 인터프리터(예: Cling)도 존재해요.</dd>
+
+          <dt>등장 배경과 작동 원리</dt>
+          <dd>
+            <ul>
+              <li><strong>파이썬이 컴파일러 방식이 아닌 이유:</strong> 파이썬은 설계 때부터 <strong>동적 타입</strong>(실행 중에 타입이 정해짐)과 빠른 개발, 가독성을 우선했어요. 변수 타입이 실행해 봐야 정해지니 C++처럼 미리 기계어로 최적화하기 어렵고, 그래서 대표 구현체인 CPython이 바이트코드를 해석하는 방식을 택했어요.</li>
+              <li><strong>딥러닝에서 "C++가 더 빠르다"의 실제 모습:</strong> 순수 연산 속도는 C++가 빠른 게 맞아요. 하지만 PyTorch, TensorFlow는 <strong>핵심 연산이 이미 C++/CUDA로 작성</strong>돼 있고, 파이썬은 그걸 부르는 "지휘자" 역할을 해요. 무거운 행렬 연산은 C++와 GPU가 처리하니 파이썬을 써도 대부분의 경우 속도 손실이 작아요. 반면 파이썬으로 큰 반복문을 직접 돌리면 C++보다 수십 배 이상 느려질 수 있어요.</li>
+              <li><strong>난이도·복잡성의 차이일까?</strong> 실행 방식이 직접적인 원인은 아니지만 경향은 있어요.
+                <ul>
+                  <li>C++, Rust 같은 컴파일 언어는 타입 선언, 메모리 관리, 빌드 과정이 필요해 배우기 어려운 편이에요.</li>
+                  <li>Python은 타입 선언 없이 바로 실행돼 입문 장벽이 낮은 편이에요.</li>
+                  <li>이는 실행 방식보다 <strong>언어 설계 철학의 차이</strong>(성능과 제어 vs 편의와 생산성)에서 와요. Go, Kotlin은 컴파일 언어인데도 비교적 배우기 쉬워요.</li>
+                </ul>
+              </li>
+            </ul>
+          </dd>
+
+          <dt>대표 사례</dt>
+          <dd>PyTorch: 사용자는 파이썬으로 모델을 쓰지만, 실제 텐서 연산은 C++ 라이브러리와 CUDA 커널이 GPU에서 처리해요. NumPy도 같은 구조로 내부 연산이 C로 작성돼 있어요.</dd>
+
+          <dt>관련 용어</dt>
+          <dd>
+            <ul>
+              <li><strong>정적 타입 vs 동적 타입:</strong> 타입을 실행 전에 정하느냐, 실행 중에 정하느냐</li>
+              <li><strong>GIL (Global Interpreter Lock):</strong> CPython에서 한 번에 한 스레드만 파이썬 코드를 실행하게 하는 잠금 장치 (최신 버전에는 GIL 없이 실행하는 선택형 빌드도 있어요)</li>
+              <li><strong>바인딩:</strong> C++ 코드를 파이썬에서 부를 수 있게 연결하는 방식 (예: pybind11)</li>
+              <li><strong>Cython·Numba:</strong> 파이썬 코드를 빠르게 만들어 주는 도구</li>
+            </ul>
+          </dd>
+        </dl>
+      </div>
+
+      <div class="part easy">
+        <h3>2. 쉽고 간단한 핵심 설명</h3>
+        <dl class="fields">
+          <dt>한 줄 요약</dt>
+          <dd>딥러닝의 무거운 계산은 이미 C++가 하고, 파이썬은 그걸 쉽게 지휘하는 역할이에요.</dd>
+          <dt>비유</dt>
+          <dd>식당으로 치면 C++는 불과 칼을 다루는 <strong>주방 요리사</strong>(빠르지만 다루기 어려움), 파이썬은 주문서를 쓰는 <strong>홀 매니저</strong>(쉽고 편함)예요. 주문서를 파이썬으로 써도 실제 조리는 C++ 요리사가 하니까 음식은 빨리 나와요.</dd>
+          <dt>핵심 포인트</dt>
+          <dd>
+            <ol>
+              <li>C++가 더 빠른 건 맞지만, 딥러닝 라이브러리는 이미 C++ 기반이라 파이썬이어도 크게 느리지 않다</li>
+              <li>컴파일/인터프리터는 언어 자체가 아니라 실행 방식이다</li>
+              <li>난이도 차이는 실행 방식보다 언어가 무엇을 우선하느냐(성능 vs 편의)에서 온다</li>
+            </ol>
+          </dd>
+        </dl>
+      </div>
+    </article>
+
+    <!-- 6. 변수 비교 -->
+    <article class="term" id="variables">
+      <h2>변수 설정으로 보는 C++ vs 파이썬</h2>
+      <p class="en">Static Typing vs Dynamic Typing</p>
+      <p class="lead">컴파일 언어는 대체로 <strong>정적 타입</strong>, 인터프리터 언어는 대체로 <strong>동적 타입</strong>을 써요. 실행 방식 때문에 반드시 그런 건 아니고, 그런 경향이 있다는 뜻이에요.</p>
+
+      <div class="part general">
+        <h3>1. 일반적인 설명</h3>
+        <dl class="fields">
+          <dt>정의</dt>
+          <dd><strong>정적 타입</strong>은 변수의 타입이 코드 작성·컴파일 시점에 정해지고 바뀌지 않는 방식, <strong>동적 타입</strong>은 값의 타입이 실행 중에 정해지고 같은 변수에 다른 타입의 값을 넣을 수 있는 방식이에요.</dd>
+
+          <dt>작동 원리 ① 변수 선언과 타입</dt>
+          <dd>
+            <div class="code-pair">
+              <figure>
+                <figcaption>C++ (컴파일, 정적 타입)</figcaption>
+<pre><code>int age = 25;       <span class="c">// 타입을 반드시 적음</span>
+age = "스물다섯";   <span class="err">// 컴파일 오류! 실행도 못 해봄</span></code></pre>
+              </figure>
+              <figure>
+                <figcaption>Python (인터프리터, 동적 타입)</figcaption>
+<pre><code>age = 25            <span class="c"># 타입을 안 적음</span>
+age = "스물다섯"    <span class="ok"># 문제없음. 같은 변수에 문자열도 OK</span></code></pre>
+              </figure>
+            </div>
+            C++은 컴파일 단계에서 타입을 검사해 오류를 실행 전에 잡아요. Python은 값에 타입이 붙어 있고, 변수는 값을 가리키는 이름표 역할만 해요.
+          </dd>
+
+          <dt>작동 원리 ② 오류가 드러나는 시점</dt>
+          <dd>
+            <div class="code-pair">
+              <figure>
+                <figcaption>C++</figcaption>
+<pre><code>int x = 10;
+int y = "hello";    <span class="err">// 컴파일 단계에서 바로 에러</span>
+                    <span class="c">// 실행 파일이 아예 안 만들어짐</span></code></pre>
+              </figure>
+              <figure>
+                <figcaption>Python</figcaption>
+<pre><code>x = 10
+print("시작")       <span class="c"># "시작"이 먼저 출력됨</span>
+y = x + "hello"     <span class="err"># 그다음에야 TypeError 발생</span></code></pre>
+              </figure>
+            </div>
+            컴파일 언어는 시작하기 전에 막고, 인터프리터 언어는 타입 오류가 있는 <strong>그 줄에 도달해야</strong> 알아요. (단, 괄호를 빠뜨리는 등의 문법 오류는 파이썬도 실행 전에 잡아요.)
+          </dd>
+
+          <dt>작동 원리 ③ 정수 크기와 메모리</dt>
+          <dd>
+            <div class="code-pair">
+              <figure>
+                <figcaption>C++</figcaption>
+<pre><code>int a = 2147483647; <span class="c">// int는 보통 32비트, 최댓값</span>
+a = a + 1;          <span class="err">// 오버플로우! 정의되지 않은 동작</span>
+                    <span class="c">// 흔히 -2147483648로 뒤집혀 보임</span></code></pre>
+              </figure>
+              <figure>
+                <figcaption>Python</figcaption>
+<pre><code>a = 2147483647
+a = a + 1           <span class="ok"># 2147483648</span>
+<span class="c"># 파이썬 정수는 크기 제한 없이 자동 확장</span></code></pre>
+              </figure>
+            </div>
+            C++은 변수 크기가 고정돼 메모리와 속도를 정밀하게 제어할 수 있지만 개발자가 범위를 신경 써야 해요. Python은 알아서 처리해 주지만 그만큼 메모리와 시간이 더 들어요.
+          </dd>
+
+          <dt>작동 원리 ④ 메모리 관리</dt>
+          <dd>
+            <div class="code-pair">
+              <figure>
+                <figcaption>C++</figcaption>
+<pre><code>int* p = new int(5);  <span class="c">// 직접 할당</span>
+delete p;             <span class="c">// 직접 해제 (잊으면 메모리 누수)</span>
+<span class="c">// 요즘은 std::unique_ptr 같은 스마트 포인터로</span>
+<span class="c">// 자동 해제를 많이 써요</span></code></pre>
+              </figure>
+              <figure>
+                <figcaption>Python</figcaption>
+<pre><code>data = [1, 2, 3]
+data = None   <span class="c"># 아무도 안 쓰는 객체는</span>
+              <span class="c"># 파이썬이 자동으로 정리</span>
+              <span class="c"># (참조 카운트 + 가비지 컬렉터)</span></code></pre>
+              </figure>
+            </div>
+          </dd>
+
+          <dt>작동 원리 ⑤ 타입 힌트 (보충)</dt>
+          <dd>
+<pre><code>age: int = 25
+age = "스물다섯"   <span class="c"># 실행은 그대로 됨. 힌트는 강제되지 않음</span>
+                   <span class="c"># mypy 같은 별도 도구로 검사하면 경고가 나와요</span></code></pre>
+          </dd>
+
+          <dt>대표 사례</dt>
+          <dd>정적 타입: C, C++, Java, Rust, Go, TypeScript / 동적 타입: Python, JavaScript, Ruby</dd>
+
+          <dt>관련 용어</dt>
+          <dd>
+            <ul>
+              <li><strong>타입 추론:</strong> 정적 타입이지만 타입을 생략해도 컴파일러가 알아서 정해 주는 기능 (예: C++의 <code>auto</code>, Go의 <code>:=</code>)</li>
+              <li><strong>강한 타입 vs 약한 타입:</strong> 정적/동적과는 다른 축이에요. 파이썬은 동적 타입이지만 <code>10 + "hello"</code>를 허용하지 않는 강한 타입 언어예요.</li>
+              <li><strong>오버플로우:</strong> 변수가 담을 수 있는 범위를 넘어서는 현상</li>
+            </ul>
+          </dd>
+        </dl>
+      </div>
+
+      <div class="part easy">
+        <h3>2. 쉽고 간단한 핵심 설명</h3>
+        <dl class="fields">
+          <dt>한 줄 요약</dt>
+          <dd>C++는 "상자에 뭘 담을지 미리 정해야" 하고, 파이썬은 "아무 상자나 쓰다가 나중에 확인"해요.</dd>
+          <dt>비유</dt>
+          <dd>C++ 변수는 <strong>라벨이 붙은 전용 용기</strong>(물컵에는 물만). 파이썬 변수는 <strong>이름표만 붙은 만능 가방</strong>(뭐든 넣고 빼도 됨)이에요.</dd>
+          <dt>핵심 포인트</dt>
+          <dd>
+            <ol>
+              <li>C++은 타입을 미리 적고, 오류를 실행 전에 잡는다</li>
+              <li>Python은 타입을 안 적고, 타입 오류는 실행 중에 나온다</li>
+              <li>그래서 Python은 쓰기 편하고, C++은 빠르다</li>
+            </ol>
+          </dd>
+        </dl>
+      </div>
+    </article>
+
+    <!-- 7. IDE -->
+    <article class="term" id="ide">
+      <h2>IDE (통합 개발 환경)</h2>
+      <p class="en">Integrated Development Environment</p>
+      <p class="lead">Q. IDE는 터미널에서 그냥 코딩하는 걸 개선한 느낌일까?<br>A. 방향은 맞아요. 다만 "터미널을 개선한 것"이라기보다 <strong>코딩에 필요한 도구들을 한 프로그램에 모아 둔 것</strong>에 가까워요.</p>
+
+      <div class="part general">
+        <h3>1. 일반적인 설명</h3>
+        <dl class="fields">
+          <dt>정의</dt>
+          <dd>코드 작성, 실행, 오류 찾기, 빌드 등 개발에 필요한 기능을 하나의 프로그램에서 통합해 제공하는 소프트웨어예요.</dd>
+          <dt>등장 배경과 작동 원리</dt>
+          <dd>예전에는 메모장 같은 편집기로 코드를 쓰고, 터미널에서 컴파일하고, 별도 도구로 오류를 추적하는 식으로 여러 도구를 오가야 했어요. 이 과정을 한 화면으로 합친 게 IDE예요. 보통 이런 기능이 들어 있어요.
+            <ul>
+              <li><strong>코드 편집기:</strong> 문법 색칠, 자동 완성, 오타·오류 실시간 표시</li>
+              <li><strong>빌드/실행:</strong> 버튼 한 번으로 컴파일하고 실행 (터미널이 내장된 경우도 많음)</li>
+              <li><strong>디버거:</strong> 코드를 한 줄씩 멈추며 변수 값 확인</li>
+              <li><strong>버전 관리 연동:</strong> Git 연동</li>
+              <li><strong>프로젝트 관리:</strong> 파일 구조 탐색, 검색, 리팩터링</li>
+            </ul>
+          </dd>
+          <dt>대표 사례</dt>
+          <dd>Visual Studio, IntelliJ IDEA, PyCharm, Eclipse, Android Studio</dd>
+          <dt>관련 용어</dt>
+          <dd>
+            <ul>
+              <li><strong>텍스트 에디터</strong> (메모장, Vim): 글 편집이 중심인 도구라 가볍고 단순해요</li>
+              <li><strong>코드 에디터</strong> (VS Code): 에디터에 확장 기능을 붙여 IDE처럼 쓰기도 해서 둘의 경계가 모호해요</li>
+              <li><strong>터미널(CLI):</strong> 명령어로 컴퓨터를 조작하는 창. IDE는 터미널을 대체하기보다 <strong>포함하거나 보완</strong>해요</li>
+            </ul>
+          </dd>
+        </dl>
+      </div>
+
+      <div class="part easy">
+        <h3>2. 쉽고 간단한 핵심 설명</h3>
+        <dl class="fields">
+          <dt>한 줄 요약</dt>
+          <dd>코딩에 필요한 도구를 한곳에 모아 둔 종합 작업실이에요.</dd>
+          <dt>비유</dt>
+          <dd>터미널 코딩이 <strong>도구를 하나씩 꺼내 쓰는 공구함</strong>이라면, IDE는 <strong>모든 도구가 갖춰진 작업대</strong>예요. 자동 완성과 오류 표시가 옆에서 도와주는 조수 역할을 해요.</dd>
+          <dt>핵심 포인트</dt>
+          <dd>
+            <ol>
+              <li>터미널을 없애는 게 아니라 편집, 실행, 디버깅을 한곳에 합친 것이다</li>
+              <li>자동 완성과 오류 표시로 코딩이 편하고 실수가 줄어든다</li>
+              <li>터미널은 가볍고 자유롭고, IDE는 편하지만 무겁다</li>
+            </ol>
+          </dd>
+        </dl>
+      </div>
+    </article>
+
+    <!-- 8. 노트북 환경 -->
+    <article class="term" id="notebook">
+      <h2>노트북 환경</h2>
+      <p class="en">Computational Notebook (Jupyter Notebook 등)</p>
+      <p class="lead">주피터 노트북 같은 도구는 보통 <strong>노트북 환경</strong> 또는 <strong>대화형 컴퓨팅 환경(Interactive Computing)</strong>이라고 불러요.</p>
+
+      <div class="part general">
+        <h3>1. 일반적인 설명</h3>
+        <dl class="fields">
+          <dt>정의</dt>
+          <dd>코드, 실행 결과, 설명 글(마크다운), 그래프를 <strong>하나의 문서 안에서 셀(cell) 단위로</strong> 작성하고 실행하는 대화형 개발 환경이에요. 전통적인 IDE와 구분해 "계산용 노트북(Computational Notebook)"이라고 해요.</dd>
+          <dt>등장 배경과 작동 원리</dt>
+          <dd>데이터 분석과 연구에서는 코드를 조금씩 실행하며 결과를 바로 확인하는 일이 많아요. 그래서 프로그램 전체를 한 번에 돌리는 대신, 셀 단위로 실행하고 결과가 바로 아래에 보이는 방식이 생겼어요. 뒤에서는 <strong>커널(kernel)</strong>이라는 실행 엔진이 변수 상태를 기억하며 셀을 하나씩 실행해요. 그래서 셀을 실행한 <strong>순서</strong>에 따라 결과가 달라질 수 있다는 점을 주의해야 해요.</dd>
+          <dt>대표 사례</dt>
+          <dd>Jupyter Notebook, JupyterLab, Google Colab, Kaggle Notebooks, Databricks Notebook</dd>
+          <dt>관련 용어</dt>
+          <dd>
+            <ul>
+              <li><strong>REPL (Read-Eval-Print Loop):</strong> 한 줄 입력 → 실행 → 출력을 반복하는 방식. 노트북은 이를 문서 형태로 확장한 거예요</li>
+              <li><strong>IDE:</strong> 프로젝트 전체를 개발하는 데 강하고, 노트북은 실험·분석·공유에 강해요. (VS Code, PyCharm처럼 IDE 안에서 노트북을 열 수도 있어요)</li>
+              <li><strong>셀(cell) / 커널(kernel):</strong> 노트북을 구성하는 실행 단위 / 코드를 실제로 실행하는 엔진</li>
+              <li><strong>.ipynb:</strong> 주피터 노트북 파일 확장자 (IPython Notebook의 줄임말)</li>
+            </ul>
+          </dd>
+        </dl>
+      </div>
+
+      <div class="part easy">
+        <h3>2. 쉽고 간단한 핵심 설명</h3>
+        <dl class="fields">
+          <dt>한 줄 요약</dt>
+          <dd>코드와 결과, 설명을 한 장의 노트에 같이 적는 실험 노트예요.</dd>
+          <dt>비유</dt>
+          <dd>IDE가 <strong>완성품을 만드는 작업장</strong>이라면, 노트북은 <strong>실험하며 메모하는 연구 노트</strong>예요. 한 칸씩 실행해 보고 결과를 바로 확인하죠.</dd>
+          <dt>핵심 포인트</dt>
+          <dd>
+            <ol>
+              <li>이름은 "노트북 환경" 또는 "대화형 컴퓨팅 환경"</li>
+              <li>셀 단위로 실행하고 결과가 바로 아래에 나온다</li>
+              <li>데이터 분석, 딥러닝 실험, 결과 공유에 많이 쓴다</li>
+            </ol>
+          </dd>
+        </dl>
+      </div>
+    </article>
+
+    <!-- 9. SDK -->
+    <article class="term" id="sdk">
+      <h2>SDK</h2>
+      <p class="en">Software Development Kit</p>
+      <p class="lead">Q. 소프트웨어마다 SDK가 거의 있을까?<br>A. 개발자가 연동해서 쓰도록 만든 플랫폼이나 서비스는 대부분 있어요. 하지만 모든 소프트웨어에 있는 건 아니에요.</p>
+
+      <div class="part general">
+        <h3>1. 일반적인 설명</h3>
+        <dl class="fields">
+          <dt>정의</dt>
+          <dd>특정 플랫폼, 서비스, 하드웨어용 프로그램을 만들 수 있도록 <strong>라이브러리, API, 문서, 예제 코드, 개발 도구</strong>를 묶어 제공하는 개발 키트예요.</dd>
+          <dt>등장 배경과 작동 원리</dt>
+          <dd>외부 개발자가 어떤 서비스를 자기 프로그램에 붙이려면 내부 동작을 처음부터 알아야 하는데, 이는 어려워요. 그래서 제공자가 "이렇게 호출하면 된다"를 미리 포장해서 줘요. 개발자는 SDK의 함수만 호출하면 되고, 내부적으로는 API 요청 등이 알아서 처리돼요.</dd>
+          <dt>대표 사례</dt>
+          <dd>
+            <ul>
+              <li><strong>플랫폼용:</strong> Android SDK, iOS SDK, Java의 JDK</li>
+              <li><strong>서비스 연동용:</strong> AWS SDK, Firebase SDK, Stripe SDK, 카카오 로그인 SDK, Anthropic SDK</li>
+              <li><strong>하드웨어용:</strong> NVIDIA CUDA Toolkit</li>
+            </ul>
+            <p class="note"><strong>모든 소프트웨어에 있는 건 아니에요.</strong> 외부 개발자가 연동할 필요가 없는 일반 앱(메모장, 계산기 등)은 SDK가 없어요. SDK 없이 <strong>API만 제공</strong>하는 서비스도 많고, 이럴 때는 HTTP 요청을 직접 만들어 써요. 반대로 한 서비스가 <strong>언어별로 여러 SDK</strong>(Python, JavaScript, Java 등)를 제공하기도 해요.</p>
+          </dd>
+          <dt>관련 용어</dt>
+          <dd>
+            <ul>
+              <li><strong>API:</strong> 기능을 요청하는 규칙(창구). SDK는 이 API를 쓰기 편하게 포장한 도구 세트예요</li>
+              <li><strong>라이브러리:</strong> 재사용 가능한 코드 묶음. SDK는 라이브러리에 문서, 도구, 예제까지 더한 더 큰 개념이에요</li>
+              <li><strong>프레임워크:</strong> 프로그램 전체의 뼈대를 제공하고, 개발자가 그 틀에 맞춰 내용을 채우는 방식</li>
+            </ul>
+          </dd>
+        </dl>
+      </div>
+
+      <div class="part easy">
+        <h3>2. 쉽고 간단한 핵심 설명</h3>
+        <dl class="fields">
+          <dt>한 줄 요약</dt>
+          <dd>남의 서비스를 내 프로그램에 쉽게 붙이라고 주는 개발용 도구 세트예요.</dd>
+          <dt>비유</dt>
+          <dd>API가 <strong>레스토랑의 주문 창구</strong>라면, SDK는 <strong>주문서 양식, 메뉴판, 사용 설명서까지 들어 있는 주문 키트</strong>예요. 규칙을 몰라도 키트대로만 하면 주문이 돼요.</dd>
+          <dt>핵심 포인트</dt>
+          <dd>
+            <ol>
+              <li>개발자가 쓰라고 공개한 서비스에는 대부분 SDK가 있다</li>
+              <li>일반 사용자용 앱에는 보통 없다</li>
+              <li>SDK 없이 API만 있는 경우도 많다</li>
+            </ol>
+          </dd>
+        </dl>
+      </div>
+    </article>
+
+    <!-- 10. API vs SDK -->
+    <article class="term" id="api-vs-sdk">
+      <h2>API가 있는데 SDK를 또 만드는 이유</h2>
+      <p class="en">API vs SDK</p>
+
+      <div class="part general">
+        <h3>1. 일반적인 설명</h3>
+        <dl class="fields">
+          <dt>정의</dt>
+          <dd>API는 "이 주소로 이런 요청을 보내면 이런 응답이 온다"는 <strong>규칙(약속)</strong>이에요. SDK는 그 규칙을 실제 코드로 미리 구현해 둔 <strong>도구</strong>예요. 규칙을 코드로 옮기는 반복 작업은 번거롭고 실수하기 쉬워서, SDK가 그 부분을 대신해 줘요.</dd>
+          <dt>등장 배경과 작동 원리 (SDK가 대신 처리해 주는 일)</dt>
+          <dd>
+            <ul>
+              <li><strong>요청 만들기:</strong> URL, 헤더, 요청 본문(JSON)을 직접 조립하지 않아도 함수 한 줄이면 돼요</li>
+              <li><strong>인증 처리:</strong> API 키나 토큰을 붙이고, 만료되면 갱신해요</li>
+              <li><strong>오류와 재시도:</strong> 네트워크 실패나 속도 제한(rate limit)에 걸렸을 때 자동으로 다시 시도해요</li>
+              <li><strong>응답 변환:</strong> 받은 JSON을 해당 언어의 객체로 바꿔 줘요</li>
+              <li><strong>편의 기능:</strong> 자동 완성, 타입 정의, 페이지 나눔(pagination), 스트리밍 처리 등</li>
+            </ul>
+            <div class="code-pair">
+              <figure>
+                <figcaption>API만 있을 때 (직접 HTTP 요청)</figcaption>
+<pre><code>import requests
+
+res = requests.get(
+    "https://api.example.com/v1/users/42",
+    headers={"Authorization": "Bearer MY_KEY"},
+    timeout=10,
+)
+if res.status_code == 429:
+    ...  <span class="c"># 재시도 로직도 직접 작성</span>
+user = res.json()["name"]</code></pre>
+              </figure>
+              <figure>
+                <figcaption>SDK가 있을 때</figcaption>
+<pre><code>from example_sdk import Client
+
+client = Client(api_key="MY_KEY")
+user = client.users.get(42)  <span class="ok"># 인증·재시도·변환 자동</span>
+print(user.name)</code></pre>
+              </figure>
+            </div>
+            <p class="c" style="font-size:13px;color:var(--muted);margin:4px 0 0">※ 위 코드의 주소와 <code>example_sdk</code>는 설명을 위한 가상의 예시예요.</p>
+          </dd>
+          <dt>대표 사례</dt>
+          <dd>
+            <ul>
+              <li><strong>제공자 입장의 이유:</strong> 쓰기 쉬워야 사용자가 늘고, 잘못 써서 생기는 문의와 오류도 줄어요. API가 바뀌어도 SDK가 중간에서 변화를 흡수해 줄 수 있어요.</li>
+              <li><strong>단점:</strong> 언어별로 SDK를 따로 만들고 관리해야 해서 비용이 들어요. 그래서 작은 서비스는 API만 제공하기도 해요. 사용자 입장에서도 의존성이 늘고, SDK 버전 업데이트를 따라가야 해요.</li>
+            </ul>
+          </dd>
+          <dt>관련 용어</dt>
+          <dd>REST API, HTTP 요청, 래퍼(wrapper: 복잡한 것을 감싸서 쉽게 만든 것), 의존성(dependency)</dd>
+        </dl>
+      </div>
+
+      <div class="part easy">
+        <h3>2. 쉽고 간단한 핵심 설명</h3>
+        <dl class="fields">
+          <dt>한 줄 요약</dt>
+          <dd>API는 주문 규칙이고, SDK는 그 규칙대로 알아서 주문해 주는 편의 도구예요.</dd>
+          <dt>비유</dt>
+          <dd>API가 <strong>요리 레시피</strong>라면, SDK는 <strong>밀키트</strong>예요. 레시피만 있어도 요리할 수 있지만 재료 손질과 계량을 일일이 해야 하죠. 밀키트는 그 과정을 미리 해 둬서 누구나 쉽게 만들어요.</dd>
+          <dt>핵심 포인트</dt>
+          <dd>
+            <ol>
+              <li>API만으로도 가능하지만 매번 반복 코드를 직접 짜야 한다</li>
+              <li>SDK는 인증, 오류 처리, 변환을 대신해 줘서 실수와 시간을 줄여 준다</li>
+              <li>대신 관리 비용이 들어서 모든 서비스가 SDK를 만들지는 않는다</li>
+            </ol>
+          </dd>
+        </dl>
+      </div>
+    </article>
+
+    <footer>
+      CS 공부 노트 · 공부하며 정리한 내용이에요. 틀린 부분이 보이면 고쳐 주세요.
+    </footer>
+  </main>
+</div>
+
+<button class="to-top" id="toTop" aria-label="맨 위로">↑</button>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var themeBtn = document.getElementById("themeBtn");
+    function syncLabel() {
+      var dark = root.getAttribute("data-theme") === "dark";
+      themeBtn.textContent = dark ? "☀️ 라이트" : "🌙 다크";
+    }
+    themeBtn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+      syncLabel();
+    });
+    syncLabel();
+
+    // 모바일 목차 열기/닫기
+    var toc = document.getElementById("toc");
+    var menuBtn = document.getElementById("menuBtn");
+    menuBtn.addEventListener("click", function () {
+      var open = toc.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", open);
+    });
+    toc.addEventListener("click", function (e) {
+      if (e.target.tagName === "A") { toc.classList.remove("open"); menuBtn.setAttribute("aria-expanded", false); }
+    });
+
+    // 현재 읽는 섹션을 목차에 표시
+    var links = Array.prototype.slice.call(toc.querySelectorAll("a"));
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            links.forEach(function (a) {
+              a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id);
+            });
+          }
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      document.querySelectorAll("article.term").forEach(function (el) { io.observe(el); });
+    }
+
+    document.getElementById("toTop").addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  })();
+</script>
+</body>
+</html>
